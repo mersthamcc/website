@@ -16,6 +16,9 @@ on:
 jobs:
   analyse:
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
     steps:
       - name: Check out repository code
         uses: actions/checkout@v6
@@ -39,12 +42,13 @@ jobs:
           echo "Removing symbolic link to assets..."
           rm frontend/src/main/resources/static
 
+      - uses: SonarSource/sonarqube-auth-action@v1
+
       - name: Build and analyze
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
-          ./gradlew build sonarqube --info
+          ./gradlew build sonar --info
 
   publish:
     runs-on: ubuntu-latest
@@ -104,7 +108,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
-          ./gradlew build -x sonarqube --info
+          ./gradlew build -x sonar --info
 
       - name: Generate Release
         id: generate-release
