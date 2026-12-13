@@ -12,6 +12,7 @@ import lombok.experimental.Accessors;
 import lombok.experimental.ExtensionMethod;
 
 import java.beans.Transient;
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.Comparator;
 import java.util.List;
@@ -27,6 +28,8 @@ import static java.text.MessageFormat.format;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @ExtensionMethod(StringExtensions.class)
 public class ContactCategory implements Serializable {
+    @Serial private static final long serialVersionUID = -3960069863540468575L;
+
     @JsonProperty private Integer id;
     @JsonProperty private String title;
     @JsonProperty private String slug;

@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
 import lombok.experimental.ExtensionMethod;
 
+import java.beans.Transient;
 import java.io.Serial;
 import java.io.Serializable;
 
@@ -31,6 +32,7 @@ public class StaticPage implements Serializable {
     @JsonProperty private int sortOrder;
     @JsonProperty private String menu;
 
+    @Transient
     public String getAbstract(int paragraphs) {
         return content.toAbstract(paragraphs);
     }

@@ -15,6 +15,14 @@ spring:
   application:
     name: frontend
     version: "${IMAGE_TAG:unknown}"
+  cache:
+    type: redis
+    redis:
+      time-to-live: 300s
+      key-prefix: "${REDIS_CACHE_PREFIX:frontend-cache}:"
+      use-key-prefix: true
+      enable-statistics: true
+      cache-null-values: false
   data:
     redis:
       host: ${REDIS_HOST:localhost}

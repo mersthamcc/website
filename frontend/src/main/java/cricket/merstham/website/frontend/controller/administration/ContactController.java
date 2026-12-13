@@ -15,6 +15,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
 import org.springframework.stereotype.Controller;
@@ -36,6 +37,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import static cricket.merstham.website.frontend.configuration.CacheConfiguration.MENU_CACHE;
 import static cricket.merstham.website.frontend.helpers.RedirectHelper.redirectTo;
 import static cricket.merstham.website.frontend.helpers.RoutesHelper.ADMIN_CONTACT_AJAX_ROUTE;
 import static cricket.merstham.website.frontend.helpers.RoutesHelper.ADMIN_CONTACT_BASE;
@@ -161,6 +163,7 @@ public class ContactController extends SspController<Contact> {
 
     @PostMapping(value = ADMIN_CONTACT_SAVE_ROUTE, name = "admin-contact-save")
     @PreAuthorize(HAS_ROLE_ROLE_CONTACT)
+    @CacheEvict(value = MENU_CACHE)
     public RedirectView save(
             CognitoAuthentication cognitoAuthentication,
             @RequestBody MultiValueMap<String, Object> data,

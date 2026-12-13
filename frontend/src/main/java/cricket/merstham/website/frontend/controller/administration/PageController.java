@@ -13,6 +13,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,6 +33,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import static cricket.merstham.website.frontend.configuration.CacheConfiguration.MENU_CACHE;
 import static cricket.merstham.website.frontend.helpers.RedirectHelper.redirectTo;
 import static cricket.merstham.website.frontend.helpers.RoutesHelper.ADMIN_PAGE_AJAX_ROUTE;
 import static cricket.merstham.website.frontend.helpers.RoutesHelper.ADMIN_PAGE_BASE;
@@ -110,6 +112,7 @@ public class PageController extends SspController<StaticPage> {
 
     @PostMapping(value = ADMIN_PAGE_SAVE_ROUTE, name = "admin-page-save")
     @PreAuthorize(HAS_ROLE_ROLE_PAGES)
+    @CacheEvict(value = MENU_CACHE)
     public RedirectView save(
             CognitoAuthentication cognitoAuthentication,
             StaticPage page,
