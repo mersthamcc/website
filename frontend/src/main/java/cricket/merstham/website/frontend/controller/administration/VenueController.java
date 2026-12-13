@@ -12,6 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import static cricket.merstham.website.frontend.configuration.CacheConfiguration.MENU_CACHE;
 import static cricket.merstham.website.frontend.helpers.RedirectHelper.redirectTo;
 import static cricket.merstham.website.frontend.helpers.RoutesHelper.ADMIN_VENUE_AJAX_ROUTE;
 import static cricket.merstham.website.frontend.helpers.RoutesHelper.ADMIN_VENUE_BASE;
@@ -92,6 +94,7 @@ public class VenueController extends SspController<Venue> {
 
     @GetMapping(value = ADMIN_VENUE_DELETE_ROUTE, name = "admin-venue-delete")
     @PreAuthorize(HAS_ROLE_ROLE_VENUES)
+    @CacheEvict(value = MENU_CACHE)
     public RedirectView delete(
             CognitoAuthentication cognitoAuthentication, @PathVariable("slug") String slug)
             throws IOException {
@@ -101,6 +104,7 @@ public class VenueController extends SspController<Venue> {
 
     @PostMapping(value = ADMIN_VENUE_SAVE_ROUTE, name = "admin-venue-save")
     @PreAuthorize(HAS_ROLE_ROLE_VENUES)
+    @CacheEvict(value = MENU_CACHE)
     public RedirectView save(
             CognitoAuthentication cognitoAuthentication,
             Venue venue,

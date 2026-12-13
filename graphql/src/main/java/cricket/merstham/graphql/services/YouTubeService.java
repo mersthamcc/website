@@ -97,86 +97,94 @@ public class YouTubeService {
                                                     item.getSnippet().getLiveBroadcastContent()))
                             .map(item -> item.getId().getVideoId())
                             .toList();
-            var detailRequest =
-                    service.videos()
-                            .list(
-                                    List.of(
-                                            "snippet",
-                                            "liveStreamingDetails",
-                                            "contentDetails",
-                                            "statistics",
-                                            "player"));
-            var details = detailRequest.setId(ids).execute();
+            if (ids.isEmpty()) {
+                LOG.info("No live or upcoming broadcasts to sync");
+            } else {
+                var detailRequest =
+                        service.videos()
+                                .list(
+                                        List.of(
+                                                "snippet",
+                                                "liveStreamingDetails",
+                                                "contentDetails",
+                                                "statistics",
+                                                "player"));
+                var details = detailRequest.setId(ids).execute();
 
-            details.getItems()
-                    .forEach(
-                            video -> {
-                                LOG.info(
-                                        "Found stream: {} - {} due to start at {}",
-                                        video.getId(),
-                                        video.getSnippet().getTitle(),
-                                        video.getLiveStreamingDetails().getScheduledStartTime());
+                details.getItems()
+                        .forEach(
+                                video -> {
+                                    LOG.info(
+                                            "Found stream: {} - {} due to start at {}",
+                                            video.getId(),
+                                            video.getSnippet().getTitle(),
+                                            video.getLiveStreamingDetails()
+                                                    .getScheduledStartTime());
 
-                                var frogboxId = getFrogboxTag(video.getSnippet().getTags());
-                                if (frogboxId.isPresent()) {
-                                    var entity =
-                                            liveStreamRepository
-                                                    .getLiveStreamEntityByYoutubeId(video.getId())
-                                                    .orElseGet(
-                                                            () ->
-                                                                    LiveStreamEntity.builder()
-                                                                            .youtubeId(
-                                                                                    video.getId())
-                                                                            .build());
-                                    var fixture = matchFixture(video);
-                                    var startTime =
-                                            convertToInstant(
-                                                    video.getLiveStreamingDetails()
-                                                            .getScheduledStartTime());
-                                    var originalStartTime = entity.getStartTime();
-                                    entity.setTitle(video.getSnippet().getTitle())
-                                            .setDescription(video.getSnippet().getDescription())
-                                            .setStartTime(startTime)
-                                            .setEndTime(
-                                                    convertToInstant(
-                                                            video.getLiveStreamingDetails()
-                                                                    .getScheduledEndTime()))
-                                            .setFrogboxId(frogboxId.get())
-                                            .setFixture(fixture)
-                                            .setThumbnailUrl(
-                                                    video.getSnippet()
-                                                            .getThumbnails()
-                                                            .getMedium()
-                                                            .getUrl())
-                                            .setWidget(video.getPlayer().getEmbedHtml());
+                                    var frogboxId = getFrogboxTag(video.getSnippet().getTags());
+                                    if (frogboxId.isPresent()) {
+                                        var entity =
+                                                liveStreamRepository
+                                                        .getLiveStreamEntityByYoutubeId(
+                                                                video.getId())
+                                                        .orElseGet(
+                                                                () ->
+                                                                        LiveStreamEntity.builder()
+                                                                                .youtubeId(
+                                                                                        video
+                                                                                                .getId())
+                                                                                .build());
+                                        var fixture = matchFixture(video);
+                                        var startTime =
+                                                convertToInstant(
+                                                        video.getLiveStreamingDetails()
+                                                                .getScheduledStartTime());
+                                        var originalStartTime = entity.getStartTime();
+                                        entity.setTitle(video.getSnippet().getTitle())
+                                                .setDescription(video.getSnippet().getDescription())
+                                                .setStartTime(startTime)
+                                                .setEndTime(
+                                                        convertToInstant(
+                                                                video.getLiveStreamingDetails()
+                                                                        .getScheduledEndTime()))
+                                                .setFrogboxId(frogboxId.get())
+                                                .setFixture(fixture)
+                                                .setThumbnailUrl(
+                                                        video.getSnippet()
+                                                                .getThumbnails()
+                                                                .getMedium()
+                                                                .getUrl())
+                                                .setWidget(video.getPlayer().getEmbedHtml());
 
-                                    if (isNull(entity.getSignageId())) {
-                                        entity.setSignageId(signageService.createVideo(video));
-                                    }
-                                    if (isNull(entity.getSignageScheduleId())) {
-                                        LOG.info("Creating Signage schedule event");
-                                        entity.setSignageScheduleId(
-                                                signageService.createSchedule(
-                                                        video, entity.getSignageId(), fixture));
-                                        signageService.push();
-                                    } else if (!startTime.equals(originalStartTime)) {
-                                        LOG.info("Updating signage schedule event");
-                                        entity.setSignageScheduleId(
-                                                signageService.updateSchedule(
-                                                        video,
-                                                        entity.getSignageId(),
-                                                        fixture,
-                                                        entity.getSignageScheduleId()));
-                                        signageService.push();
+                                        if (isNull(entity.getSignageId())) {
+                                            entity.setSignageId(signageService.createVideo(video));
+                                        }
+                                        if (isNull(entity.getSignageScheduleId())) {
+                                            LOG.info("Creating Signage schedule event");
+                                            entity.setSignageScheduleId(
+                                                    signageService.createSchedule(
+                                                            video, entity.getSignageId(), fixture));
+                                            signageService.push();
+                                        } else if (!startTime.equals(originalStartTime)) {
+                                            LOG.info("Updating signage schedule event");
+                                            entity.setSignageScheduleId(
+                                                    signageService.updateSchedule(
+                                                            video,
+                                                            entity.getSignageId(),
+                                                            fixture,
+                                                            entity.getSignageScheduleId()));
+                                            signageService.push();
+                                        } else {
+                                            LOG.info(
+                                                    "Signage schedule event does not require update.");
+                                        }
+
+                                        liveStreamRepository.save(entity);
                                     } else {
-                                        LOG.info("Signage schedule event does not require update.");
+                                        LOG.warn("Video {} is not a FrogBox stream", video.getId());
                                     }
-
-                                    liveStreamRepository.save(entity);
-                                } else {
-                                    LOG.warn("Video {} is not a FrogBox stream", video.getId());
-                                }
-                            });
+                                });
+            }
         } catch (IOException | GeneralSecurityException e) {
             LOG.error("Error getting YouTube data", e);
         }

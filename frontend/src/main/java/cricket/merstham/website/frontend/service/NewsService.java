@@ -23,6 +23,8 @@ import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.oauth2.core.OAuth2AccessToken;
 import org.springframework.stereotype.Service;
 
@@ -33,6 +35,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import static cricket.merstham.website.frontend.configuration.CacheConfiguration.NEWS_SUMMARY_CACHE;
 import static cricket.merstham.website.frontend.helpers.GraphQLResultHelper.requireGraphData;
 import static cricket.merstham.website.frontend.helpers.RoutesHelper.ADMIN_NEWS_DELETE_ROUTE;
 import static cricket.merstham.website.frontend.helpers.RoutesHelper.ADMIN_NEWS_EDIT_ROUTE;
@@ -83,6 +86,7 @@ public class NewsService {
                 .build();
     }
 
+    @Cacheable(value = NEWS_SUMMARY_CACHE, key = "'feed#' + #page")
     public SspGraphResponse<News> feed(int page) throws IOException {
         var query = new NewsFeedQuery(page);
         Response<NewsFeedQuery.Data> result = graphService.executeQuery(query);
@@ -95,6 +99,7 @@ public class NewsService {
                 .build();
     }
 
+    @CacheEvict(value = NEWS_SUMMARY_CACHE, allEntries = true)
     public News saveNewsItem(OAuth2AccessToken accessToken, News news) throws IOException {
         var validationErrors =
                 processors.stream().map(p -> p.preSave(news)).flatMap(List::stream).toList();

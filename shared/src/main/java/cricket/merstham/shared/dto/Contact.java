@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
 import lombok.experimental.ExtensionMethod;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +30,8 @@ import static java.util.Objects.nonNull;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @ExtensionMethod(StringExtensions.class)
 public class Contact implements Serializable {
+    @Serial private static final long serialVersionUID = -7952653053823575144L;
+
     @JsonProperty private Integer id;
     @JsonProperty private ContactCategory category;
     @JsonProperty private String position;

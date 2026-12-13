@@ -11,13 +11,15 @@ import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static java.lang.Integer.min;
+import static cricket.merstham.website.frontend.configuration.CacheConfiguration.MENU_CACHE;
 import static java.util.Objects.nonNull;
 
 @Service
@@ -33,14 +35,16 @@ public class MenuService {
         this.modelMapper = modelMapper;
     }
 
+    @Cacheable(value = MENU_CACHE)
     public DynamicMenu getDynamicMenuItems() {
         try {
             Response<MenusQuery.Data> result = graphService.executeQuery(new MenusQuery());
-            var seasons =
+            var seasons = new ArrayList<Integer>();
+            seasons.addAll(
                     result.getData().getFixtureArchiveSeasons().stream()
                             .sorted(Comparator.reverseOrder())
-                            .toList();
-            if (!seasons.isEmpty()) seasons = seasons.subList(1, min(20, seasons.size()));
+                            .limit(20)
+                            .toList());
             return DynamicMenu.builder()
                     .venues(venues(result.getData()))
                     .seasons(seasons)
@@ -60,12 +64,21 @@ public class MenuService {
     }
 
     private List<ContactCategory> categories(MenusQuery.Data data) {
-        return data.getContactCategoryFeed().stream()
-                .map(c -> modelMapper.map(c, ContactCategory.class))
-                .toList();
+        var result = new ArrayList<ContactCategory>();
+
+        result.addAll(
+                data.getContactCategoryFeed().stream()
+                        .map(c -> modelMapper.map(c, ContactCategory.class))
+                        .toList());
+        return result;
     }
 
     private List<Venue> venues(MenusQuery.Data data) {
-        return data.getVenuesForMenu().stream().map(m -> modelMapper.map(m, Venue.class)).toList();
+        var result = new ArrayList<Venue>();
+        result.addAll(
+                data.getVenuesForMenu().stream()
+                        .map(m -> modelMapper.map(m, Venue.class))
+                        .toList());
+        return result;
     }
 }
