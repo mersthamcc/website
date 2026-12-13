@@ -31,8 +31,10 @@ public class DynamicMenu implements Serializable {
     @Serial private static final long serialVersionUID = -6368286500803693831L;
 
     @JsonProperty private List<Venue> venues = new ArrayList<>();
-    @JsonProperty private List<Integer> seasons = new ArrayList<>();;
-    @JsonProperty private List<ContactCategory> contactCategories = new ArrayList<>();;
+    @JsonProperty private List<Integer> seasons = new ArrayList<>();
+    ;
+    @JsonProperty private List<ContactCategory> contactCategories = new ArrayList<>();
+    ;
     @JsonProperty private Map<String, List<StaticPage>> menus = new HashMap<>();
     @JsonProperty private Message banner;
 }

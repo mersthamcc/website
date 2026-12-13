@@ -118,18 +118,21 @@ public class YouTubeService {
                                             "Found stream: {} - {} due to start at {}",
                                             video.getId(),
                                             video.getSnippet().getTitle(),
-                                            video.getLiveStreamingDetails().getScheduledStartTime());
+                                            video.getLiveStreamingDetails()
+                                                    .getScheduledStartTime());
 
                                     var frogboxId = getFrogboxTag(video.getSnippet().getTags());
                                     if (frogboxId.isPresent()) {
                                         var entity =
                                                 liveStreamRepository
-                                                        .getLiveStreamEntityByYoutubeId(video.getId())
+                                                        .getLiveStreamEntityByYoutubeId(
+                                                                video.getId())
                                                         .orElseGet(
                                                                 () ->
                                                                         LiveStreamEntity.builder()
                                                                                 .youtubeId(
-                                                                                        video.getId())
+                                                                                        video
+                                                                                                .getId())
                                                                                 .build());
                                         var fixture = matchFixture(video);
                                         var startTime =
@@ -172,7 +175,8 @@ public class YouTubeService {
                                                             entity.getSignageScheduleId()));
                                             signageService.push();
                                         } else {
-                                            LOG.info("Signage schedule event does not require update.");
+                                            LOG.info(
+                                                    "Signage schedule event does not require update.");
                                         }
 
                                         liveStreamRepository.save(entity);

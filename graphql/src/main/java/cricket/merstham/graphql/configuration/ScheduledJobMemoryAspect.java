@@ -26,8 +26,8 @@ import java.util.concurrent.atomic.AtomicLong;
  * peak is also recorded to Micrometer as {@code scheduled.job.heap.peak.bytes} tagged by job, so it
  * can be scraped alongside the existing metrics.
  *
- * <p>Set {@code job-memory.gc-after-run=true} (env: {@code JOB_MEMORY_GC_AFTER_RUN=true}) to force a
- * full GC after each job and log the heap again. If the heap is still high after that GC, the
+ * <p>Set {@code job-memory.gc-after-run=true} (env: {@code JOB_MEMORY_GC_AFTER_RUN=true}) to force
+ * a full GC after each job and log the heap again. If the heap is still high after that GC, the
  * memory is being retained by something (a leak or an unbounded collection) rather than simply not
  * yet collected. This forces a full GC on every run, so it is intended for diagnosis only.
  *

@@ -66,15 +66,19 @@ public class MenuService {
     private List<ContactCategory> categories(MenusQuery.Data data) {
         var result = new ArrayList<ContactCategory>();
 
-        result.addAll(data.getContactCategoryFeed().stream()
-                .map(c -> modelMapper.map(c, ContactCategory.class))
-                .toList());
+        result.addAll(
+                data.getContactCategoryFeed().stream()
+                        .map(c -> modelMapper.map(c, ContactCategory.class))
+                        .toList());
         return result;
     }
 
     private List<Venue> venues(MenusQuery.Data data) {
         var result = new ArrayList<Venue>();
-        result.addAll(data.getVenuesForMenu().stream().map(m -> modelMapper.map(m, Venue.class)).toList());
+        result.addAll(
+                data.getVenuesForMenu().stream()
+                        .map(m -> modelMapper.map(m, Venue.class))
+                        .toList());
         return result;
     }
 }
