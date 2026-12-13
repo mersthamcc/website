@@ -13,8 +13,7 @@ updates:
     pull-request-branch-name:
       separator: '-'
     ignore:
-      - groups:
-          - spring-dependencies
+      - dependency-name: "org.springframework*"
         update-types: [ "version-update:semver-major" ]
     groups:
       test-dependencies:
