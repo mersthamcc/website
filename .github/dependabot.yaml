@@ -12,6 +12,10 @@ updates:
     open-pull-requests-limit: 5
     pull-request-branch-name:
       separator: '-'
+    ignore:
+      - groups:
+          - spring-dependencies
+        update-types: [ "version-update:semver-major" ]
     groups:
       test-dependencies:
         patterns:
@@ -24,8 +28,6 @@ updates:
           - com.amazonaws*
           - software.amazon.*
       spring-dependencies:
-        ignore:
-          - update-types: [ "version-update:semver-major" ]
         patterns:
           - org.springframework*
       other-dependencies:
