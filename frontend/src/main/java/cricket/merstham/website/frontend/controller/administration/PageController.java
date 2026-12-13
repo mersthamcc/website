@@ -103,6 +103,7 @@ public class PageController extends SspController<StaticPage> {
 
     @GetMapping(value = ADMIN_PAGE_DELETE_ROUTE, name = "admin-page-delete")
     @PreAuthorize(HAS_ROLE_ROLE_PAGES)
+    @CacheEvict(value = MENU_CACHE)
     public RedirectView delete(
             CognitoAuthentication cognitoAuthentication, @PathVariable("slug") String slug)
             throws IOException {

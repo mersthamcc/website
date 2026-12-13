@@ -94,6 +94,7 @@ public class VenueController extends SspController<Venue> {
 
     @GetMapping(value = ADMIN_VENUE_DELETE_ROUTE, name = "admin-venue-delete")
     @PreAuthorize(HAS_ROLE_ROLE_VENUES)
+    @CacheEvict(value = MENU_CACHE)
     public RedirectView delete(
             CognitoAuthentication cognitoAuthentication, @PathVariable("slug") String slug)
             throws IOException {
