@@ -1,5 +1,5 @@
 plugins {
-    id "org.springframework.boot" version "3.5.7"
+    id "org.springframework.boot" version "3.5.16"
     id "io.spring.dependency-management" version "1.1.7"
     id "java"
     id "com.apollographql.apollo" version "2.5.14"
@@ -71,7 +71,7 @@ dependencies {
     runtimeOnly "io.micrometer:micrometer-registry-prometheus:${dependencyVersions.prometheus}"
 
     testImplementation "org.springframework.boot:spring-boot-starter-test:${dependencyVersions.spring_boot}"
-    testImplementation 'org.springframework.security:spring-security-test:5.7.3'
+    testImplementation 'org.springframework.security:spring-security-test:5.8.16'
     testImplementation "org.assertj:assertj-core:${dependencyVersions.assertj}"
     testImplementation 'com.c4-soft.springaddons:spring-security-oauth2-test-addons:4.5.1'
     testImplementation 'com.thedeanda:lorem:2.1'
