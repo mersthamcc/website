@@ -21,8 +21,8 @@ ext {
             lombok         : "1.18.42",
             model_mapper   : "3.2.0",
             prometheus     : "1.10.4",
-            spring_boot    : "3.5.7",
-            spring_sessions: "3.5.1",
+            spring_boot    : "3.5.16",
+            spring_sessions: "3.5.7",
             testcontainers : "1.16.2",
     ]
 }
